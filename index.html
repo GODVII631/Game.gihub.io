@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ตารางคะแนน - ภูมิปัญญาท้องถิ่นสงขลา</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Sarabun', 'Segoe UI', Tahoma, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: clamp(15px, 3vw, 40px);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: clamp(15px, 3vw, 30px);
+            padding: clamp(20px, 4vw, 50px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: fadeIn 0.8s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            font-size: clamp(24px, 5vw, 42px);
+            margin-bottom: clamp(10px, 2vw, 20px);
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            font-size: clamp(14px, 2vw, 18px);
+            margin-bottom: clamp(20px, 3vw, 40px);
+            font-style: italic;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: clamp(20px, 3vw, 30px);
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: clamp(10px, 1.5vw, 15px) clamp(20px, 3vw, 30px);
+            font-size: clamp(14px, 2vw, 18px);
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-refresh {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-refresh:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-clear {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-clear:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 87, 108, 0.4);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: clamp(15px, 2vw, 20px);
+            margin-bottom: clamp(25px, 3vw, 35px);
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: clamp(15px, 2.5vw, 25px);
+            border-radius: 15px;
+            text-align: center;
+            border: 3px solid #dee2e6;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card h3 {
+            color: #667eea;
+            font-size: clamp(14px, 2vw, 16px);
+            margin-bottom: 10px;
+        }
+
+        .stat-card .value {
+            font-size: clamp(24px, 4vw, 36px);
+            font-weight: 800;
+            color: #333;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            font-size: clamp(14px, 2vw, 16px);
+        }
+
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        th {
+            padding: clamp(12px, 2vw, 18px);
+            text-align: left;
+            font-weight: 700;
+            font-size: clamp(14px, 2vw, 18px);
+        }
+
+        td {
+            padding: clamp(12px, 2vw, 15px);
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        tbody tr:hover {
+            background: #f8f9fa;
+            transform: scale(1.01);
+        }
+
+        .rank {
+            font-weight: 800;
+            font-size: clamp(18px, 3vw, 24px);
+            text-align: center;
+            width: 60px;
+        }
+
+        .rank-1 { color: #ffd700; text-shadow: 1px 1px 2px rgba(0,0,0,0.2); }
+        .rank-2 { color: #c0c0c0; }
+        .rank-3 { color: #cd7f32; }
+
+        .medal {
+            font-size: clamp(20px, 3vw, 28px);
+        }
+
+        .score-cell {
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .score-correct {
+            color: #28a745;
+        }
+
+        .score-incorrect {
+            color: #dc3545;
+        }
+
+        .total-score {
+            font-size: clamp(18px, 2.5vw, 22px);
+            font-weight: 800;
+            color: #667eea;
+            text-align: center;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: clamp(30px, 5vw, 60px);
+            color: #999;
+            font-size: clamp(16px, 2.5vw, 20px);
+            font-style: italic;
+        }
+
+        .timestamp {
+            font-size: clamp(11px, 1.5vw, 13px);
+            color: #999;
+            font-style: italic;
+        }
+
+        @media (max-width: 768px) {
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 8px;
+            }
+
+            .rank {
+                width: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏆 ตารางคะแนนผู้เข้าร่วม 🏆</h1>
+        <p class="subtitle">แบบทดสอบภูมิปัญญาท้องถิ่นสงขลา</p>
+
+        <div class="controls">
+            <button class="btn btn-refresh" onclick="loadScores()">🔄 รีเฟรช</button>
+            <button class="btn btn-clear" onclick="clearAllScores()">🗑️ ล้างข้อมูลทั้งหมด</button>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <h3>👥 จำนวนผู้เข้าร่วม</h3>
+                <div class="value" id="totalUsers">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>⭐ คะแนนเฉลี่ย</h3>
+                <div class="value" id="avgScore">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>🎯 คะแนนสูงสุด</h3>
+                <div class="value" id="maxScore">0</div>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="text-align: center;">อันดับ</th>
+                        <th>ชื่อผู้เข้าร่วม</th>
+                        <th style="text-align: center;">ข้อ 1</th>
+                        <th style="text-align: center;">ข้อ 2</th>
+                        <th style="text-align: center;">ข้อ 3</th>
+                        <th style="text-align: center;">คะแนนรวม</th>
+                        <th>เวลาที่บันทึก</th>
+                    </tr>
+                </thead>
+                <tbody id="scoresTableBody">
+                    <tr>
+                        <td colspan="7" class="no-data">ยังไม่มีข้อมูลคะแนน</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function loadScores() {
+            const scores = JSON.parse(localStorage.getItem('quizScores') || '[]');
+            
+            // เรียงลำดับตามคะแนนรวม
+            scores.sort((a, b) => b.total - a.total);
+
+            const tbody = document.getElementById('scoresTableBody');
+            
+            if (scores.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="no-data">ยังไม่มีข้อมูลคะแนน</td></tr>';
+                updateStats(0, 0, 0);
+                return;
+            }
+
+            let html = '';
+            scores.forEach((score, index) => {
+                const rank = index + 1;
+                let rankDisplay = rank;
+                let rankClass = '';
+
+                if (rank === 1) {
+                    rankDisplay = '🥇';
+                    rankClass = 'rank-1 medal';
+                } else if (rank === 2) {
+                    rankDisplay = '🥈';
+                    rankClass = 'rank-2 medal';
+                } else if (rank === 3) {
+                    rankDisplay = '🥉';
+                    rankClass = 'rank-3 medal';
+                }
+
+                const q1Class = score.question1 === 1 ? 'score-correct' : 'score-incorrect';
+                const q2Class = score.question2 === 1 ? 'score-correct' : 'score-incorrect';
+                const q3Class = score.question3 === 1 ? 'score-correct' : 'score-incorrect';
+
+                const date = new Date(score.lastUpdate);
+                const formattedDate = date.toLocaleString('th-TH', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+
+                html += `
+                    <tr>
+                        <td class="rank ${rankClass}">${rankDisplay}</td>
+                        <td><strong>${score.name}</strong></td>
+                        <td class="score-cell ${q1Class}">${score.question1}</td>
+                        <td class="score-cell ${q2Class}">${score.question2}</td>
+                        <td class="score-cell ${q3Class}">${score.question3}</td>
+                        <td class="total-score">${score.total}/3</td>
+                        <td class="timestamp">${formattedDate}</td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = html;
+
+            // คำนวณสถิติ
+            const totalUsers = scores.length;
+            const totalScore = scores.reduce((sum, s) => sum + s.total, 0);
+            const avgScore = (totalScore / totalUsers).toFixed(1);
+            const maxScore = Math.max(...scores.map(s => s.total));
+
+            updateStats(totalUsers, avgScore, maxScore);
+        }
+
+        function updateStats(totalUsers, avgScore, maxScore) {
+            document.getElementById('totalUsers').textContent = totalUsers;
+            document.getElementById('avgScore').textContent = avgScore;
+            document.getElementById('maxScore').textContent = maxScore + '/3';
+        }
+
+        function clearAllScores() {
+            if (confirm('⚠️ คุณต้องการล้างข้อมูลคะแนนทั้งหมดใช่หรือไม่?\n\nการกระทำนี้ไม่สามารถย้อนกลับได้!')) {
+                if (confirm('⚠️ ยืนยันอีกครั้ง: ลบข้อมูลทั้งหมดจริงหรือ?')) {
+                    localStorage.removeItem('quizScores');
+                    loadScores();
+                    alert('✅ ลบข้อมูลคะแนนทั้งหมดเรียบร้อยแล้ว');
+                }
+            }
+        }
+
+        // โหลดข้อมูลเมื่อเปิดหน้า
+        loadScores();
+
+        // รีเฟรชอัตโนมัติทุก 5 วินาที
+        setInterval(loadScores, 5000);
+    </script>
+</body>
+</html>
